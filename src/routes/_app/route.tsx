@@ -1,3 +1,5 @@
+'use client'
+
 import { createFileRoute } from '@tanstack/react-router'
 
 import { RequireAuth } from '#/components/auth/require-auth.tsx'
