@@ -15,6 +15,7 @@ import {
 import { cn } from '#/lib/utils.ts'
 import { SidebarThemeSwitcher } from '#/components/layout/sidebar-theme-switcher.tsx'
 import { SidebarUserMenu } from '#/components/layout/sidebar-user-menu.tsx'
+import { useFriends } from '#/hooks/use-friends.ts'
 import { SIDEBAR_WIDTH, useUIStore } from '#/stores/ui-store.ts'
 
 const mainNav: { to: string; label: string; icon: LucideIcon }[] = [
@@ -34,10 +35,12 @@ function NavLink({
   to,
   label,
   icon: Icon,
+  badge,
 }: {
   to: string
   label: string
   icon: LucideIcon
+  badge?: number
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const isActive = pathname === to
@@ -53,13 +56,20 @@ function NavLink({
       )}
     >
       <Icon className="size-4 shrink-0" strokeWidth={2} />
-      {label}
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {badge && badge > 0 ? (
+        <span className="ml-auto inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground">
+          {badge}
+        </span>
+      ) : null}
     </Link>
   )
 }
 
 export function AppSidebar() {
   const sidebarCollapsed = useUIStore((state) => state.sidebarCollapsed)
+  const { incomingRequests } = useFriends()
+  const incomingRequestCount = incomingRequests.length
 
   return (
     <aside
@@ -76,7 +86,11 @@ export function AppSidebar() {
             Main
           </p>
           {mainNav.map((item) => (
-            <NavLink key={item.to} {...item} />
+            <NavLink
+              key={item.to}
+              {...item}
+              badge={item.to === '/friends' ? incomingRequestCount : undefined}
+            />
           ))}
 
           <p className="mt-6 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
